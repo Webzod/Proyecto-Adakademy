@@ -18,6 +18,18 @@ db.sqlite3-journal
 staticfiles/
 media/
 
+# Node / Tailwind
+node_modules/
+npm-debug.log*
+
 # Environment variables
 .env
 .env.*
+!.env.example
+
+# Editor and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini

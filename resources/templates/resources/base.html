@@ -1,0 +1,70 @@
+<!doctype html>
+{% load static %}
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <title>{% block title %}Aula Abierta{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen bg-canvas text-ink antialiased selection:bg-electric/15">
+  <div id="page-status" class="sr-only" role="status" aria-live="polite"></div>
+  <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
+    <div class="ambient-orb absolute -right-32 -top-40 h-[28rem] w-[28rem] rounded-full bg-violet-200/40 blur-3xl"></div>
+    <div class="ambient-orb ambient-orb-delayed ambient-orb--blue absolute -left-40 top-[35rem] h-[24rem] w-[24rem] rounded-full bg-blue-100/60 blur-3xl"></div>
+  </div>
+  <header class="site-header sticky top-0 z-20 border-b border-slate-200/70 bg-white/70 backdrop-blur-xl">
+    <nav class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8" aria-label="Navegación principal">
+      <a href="{% url 'resources:index' %}" class="brand-link group flex items-center gap-3 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric">
+        <span class="brand-mark grid h-10 w-10 place-items-center rounded-xl bg-electric text-lg font-extrabold text-white shadow-lg shadow-electric/20">A</span>
+        <span class="text-base font-extrabold tracking-tight">aula<span class="text-electric">abierta</span></span>
+      </a>
+      <div class="flex items-center gap-2 sm:gap-7">
+        {% if user.is_authenticated %}
+          <a href="{% url 'resources:index' %}" class="nav-link rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-electric focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric">Explorar</a>
+          <a href="{% url 'resources:create' %}" class="nav-link rounded-lg px-3 py-2 text-sm font-semibold text-electric hover:bg-violet-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric">Publicar recurso</a>
+          <form method="post" action="{% url 'logout' %}" class="inline-flex">
+            {% csrf_token %}
+            <button type="submit" class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-500 hover:bg-slate-100 hover:text-electric focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric">Salir</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}" class="nav-link rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-electric focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric">Iniciar sesión</a>
+          <a href="{% url 'register' %}" class="rounded-xl bg-electric px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-electric/15 transition hover:-translate-y-0.5 hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric">Crear cuenta</a>
+        {% endif %}
+      </div>
+    </nav>
+  </header>
+  <main id="main-content" class="mx-auto min-h-[calc(100vh-9rem)] max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
+    {% if messages %}
+      <div class="mx-auto mb-6 max-w-4xl space-y-3" aria-live="polite">
+        {% for message in messages %}
+          <div class="notice {% if message.tags == 'success' %}notice-success{% else %}notice-error{% endif %}" role="status">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="border-t border-slate-200/70 bg-white/50">
+    <div class="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+      <p class="font-semibold">Aula Abierta <span class="font-normal">· Recursos para aprender en comunidad.</span></p>
+      <p>Comparte conocimiento, encuentra tu próximo apunte.</p>
+    </div>
+  </footer>
+  <script>
+    document.querySelectorAll('form[method="get"] select').forEach((select) => {
+      select.addEventListener("change", () => select.form.submit());
+    });
+    document.addEventListener("submit", (event) => {
+      const submit = event.target.querySelector('[type="submit"]');
+      if (!submit || submit.disabled) return;
+      submit.disabled = true;
+      submit.dataset.originalText = submit.textContent;
+      submit.textContent = "Procesando...";
+      document.getElementById("page-status").textContent = "Procesando solicitud";
+    });
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
