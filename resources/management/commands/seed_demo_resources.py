@@ -1,3 +1,6 @@
+from pathlib import Path
+
+from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
 
@@ -95,10 +98,16 @@ class Command(BaseCommand):
                 tipo=tipo,
                 materia=materia_objects[materia_nombre],
             )
-            recurso.archivo.save(
-                f"{titulo.lower().replace(' ', '-')}.txt",
-                ContentFile(descripcion.encode("utf-8")),
-                save=True,
-            )
+            filename = f"{titulo.lower().replace(' ', '-')}.txt"
+            static_file = Path(settings.BASE_DIR) / "static" / "recursos" / filename
+            if static_file.is_file():
+                recurso.archivo.name = f"recursos/{filename}"
+                recurso.save()
+            else:
+                recurso.archivo.save(
+                    filename,
+                    ContentFile(descripcion.encode("utf-8")),
+                    save=True,
+                )
             created += 1
         self.stdout.write(self.style.SUCCESS(f"Recursos de demostración creados: {created}"))

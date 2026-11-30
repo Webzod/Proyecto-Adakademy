@@ -161,6 +161,23 @@ class ResourceReadTests(TestCase):
         self.recurso.refresh_from_db()
         self.assertEqual(self.recurso.descargas, 0)
 
+    def test_download_falls_back_to_static_recursos_directory(self):
+        static_recurso = RecursoAcademico.objects.create(
+            titulo="Guía estática",
+            descripcion="Archivo de muestra en static.",
+            materia=self.materia,
+            archivo="recursos/guía-de-álgebra-básica.txt",
+        )
+
+        response = self.client.get(
+            reverse("resources:download", args=[static_recurso.pk])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertGreater(len(b"".join(response.streaming_content)), 0)
+        static_recurso.refresh_from_db()
+        self.assertEqual(static_recurso.descargas, 1)
+
     def test_pagination_preserves_search_and_sort_filters(self):
         for number in range(12):
             RecursoAcademico.objects.create(

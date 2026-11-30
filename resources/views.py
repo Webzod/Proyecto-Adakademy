@@ -1,9 +1,10 @@
 from datetime import timedelta
 import logging
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 import re
 import unicodedata
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -332,11 +333,24 @@ def toggle_favorite(request, pk):
     return redirect("resources:detail", pk=recurso.pk)
 
 
+def _open_resource_file(recurso):
+    """Open resource file from MEDIA_ROOT, falling back to static/recursos/."""
+    try:
+        return recurso.archivo.open("rb")
+    except (OSError, ValueError):
+        if recurso.archivo.name:
+            static_root = (Path(settings.BASE_DIR) / "static").resolve()
+            candidate = (static_root / recurso.archivo.name).resolve()
+            if candidate.is_relative_to(static_root) and candidate.is_file():
+                return candidate.open("rb")
+        raise
+
+
 @login_required
 def download(request, pk):
     recurso = get_object_or_404(RecursoAcademico, pk=pk)
     try:
-        archivo = recurso.archivo.open("rb")
+        archivo = _open_resource_file(recurso)
     except (OSError, ValueError) as exc:
         logger.warning(
             "No se pudo abrir el archivo del recurso %s",
