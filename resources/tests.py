@@ -258,6 +258,40 @@ class ResourceManagementTests(TestCase):
         )
         self.assertTrue(nuevo_recurso.archivo.name.endswith("apuntes.pdf"))
 
+    def test_create_form_populates_default_subjects_from_static_catalog(self):
+        Materia.objects.all().delete()
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("resources:create"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "js/resource-subjects.js")
+        self.assertContains(response, "data/materias.json")
+        for subject in ("Biología", "Castellano", "Física", "Inglés", "Matemáticas", "Química"):
+            self.assertContains(response, f">{subject}</option>")
+
+    def test_create_resource_accepts_subject_name_when_catalog_seeded(self):
+        Materia.objects.all().delete()
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            reverse("resources:create"),
+            {
+                "titulo": "Guía de álgebra lineal",
+                "descripcion": "Vectores y matrices.",
+                "tipo": RecursoAcademico.Tipo.GUIA,
+                "materia": "Matemáticas",
+                "archivo": SimpleUploadedFile("algebra.pdf", b"%PDF-1.4\ncontenido"),
+            },
+        )
+
+        nuevo_recurso = RecursoAcademico.objects.get(titulo="Guía de álgebra lineal")
+        self.assertEqual(nuevo_recurso.materia.nombre, "Matemáticas")
+        self.assertRedirects(
+            response,
+            reverse("resources:detail", args=[nuevo_recurso.pk]),
+        )
+
     def test_create_rejects_disallowed_file_extension(self):
         self.client.force_login(self.user)
         response = self.client.post(

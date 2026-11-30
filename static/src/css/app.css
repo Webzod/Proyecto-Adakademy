@@ -249,6 +249,12 @@ html {
   box-shadow: 0 0 0 4px rgba(85, 70, 245, 0.1);
 }
 
+select.form-input,
+select.form-input option {
+  background-color: #fff;
+  color: #171923;
+}
+
 .password-field {
   position: relative;
 }

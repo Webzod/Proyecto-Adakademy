@@ -17,6 +17,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 
 from .forms import ComentarioForm, RegistroForm, RecursoAcademicoForm
 from .models import RecursoAcademico
+from .subjects import get_subject_names
 
 
 logger = logging.getLogger(__name__)
@@ -32,14 +33,7 @@ SORT_OPTIONS = {
     "titulo": ("titulo", "pk"),
 }
 PAGE_SIZE = 12
-SUBJECTS = (
-    "Biología",
-    "Castellano",
-    "Física",
-    "Inglés",
-    "Matemáticas",
-    "Química",
-)
+SUBJECTS = get_subject_names()
 
 
 def register(request):
@@ -101,10 +95,11 @@ def index(request):
     orden = request.GET.get("orden", "recientes")
     favoritos_solo = request.GET.get("guardados") == "1"
 
+    subjects = get_subject_names()
     valid_types = {value for value, _ in RecursoAcademico.Tipo.choices}
     if tipo not in valid_types:
         tipo = ""
-    if materia not in SUBJECTS:
+    if materia not in subjects:
         materia = ""
 
     if query:
@@ -158,7 +153,7 @@ def index(request):
         "resources/index.html",
         {
             "page_obj": page_obj,
-            "materias": SUBJECTS,
+            "materias": subjects,
             "tipos_recurso": RecursoAcademico.Tipo.choices,
             "query": query,
             "materia_seleccionada": materia,

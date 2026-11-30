@@ -1,0 +1,32 @@
+[
+  {
+    "nombre": "Biología",
+    "semestre": "Primer semestre",
+    "facultad": "Ciencias"
+  },
+  {
+    "nombre": "Castellano",
+    "semestre": "Primer semestre",
+    "facultad": "Humanidades"
+  },
+  {
+    "nombre": "Física",
+    "semestre": "Segundo semestre",
+    "facultad": "Ingeniería"
+  },
+  {
+    "nombre": "Inglés",
+    "semestre": "Primer semestre",
+    "facultad": "Idiomas"
+  },
+  {
+    "nombre": "Matemáticas",
+    "semestre": "Primer semestre",
+    "facultad": "Ciencias"
+  },
+  {
+    "nombre": "Química",
+    "semestre": "Segundo semestre",
+    "facultad": "Ciencias"
+  }
+]

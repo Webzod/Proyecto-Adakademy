@@ -1,4 +1,5 @@
 {% extends "resources/base.html" %}
+{% load static %}
 
 {% block title %}{% if is_edit %}Editar recurso{% else %}Publicar recurso{% endif %} · Aula Abierta{% endblock %}
 
@@ -36,4 +37,8 @@
     </form>
   </div>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/resource-subjects.js' %}" data-subjects-url="{% static 'data/materias.json' %}" defer></script>
 {% endblock %}

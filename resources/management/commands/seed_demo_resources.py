@@ -2,6 +2,7 @@ from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
 
 from resources.models import Materia, RecursoAcademico
+from resources.subjects import load_default_subjects
 
 
 class Command(BaseCommand):
@@ -9,13 +10,13 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         del args, options
+        desired_materias = [
+            (item["nombre"], item["semestre"], item["facultad"])
+            for item in load_default_subjects()
+        ]
         materias = {
-            "Biología": ("Primer semestre", "Ciencias"),
-            "Castellano": ("Primer semestre", "Humanidades"),
-            "Física": ("Segundo semestre", "Ingeniería"),
-            "Inglés": ("Primer semestre", "Idiomas"),
-            "Matemáticas": ("Primer semestre", "Ciencias"),
-            "Química": ("Segundo semestre", "Ciencias"),
+            nombre: (semestre, facultad)
+            for nombre, semestre, facultad in desired_materias
         }
         materia_objects = {}
         for nombre, (semestre, facultad) in materias.items():
@@ -23,15 +24,6 @@ class Command(BaseCommand):
                 nombre=nombre,
                 defaults={"semestre": semestre, "facultad": facultad},
             )
-
-        desired_materias = [
-            ("Biología", "Primer semestre", "Ciencias"),
-            ("Castellano", "Primer semestre", "Humanidades"),
-            ("Física", "Segundo semestre", "Ingeniería"),
-            ("Inglés", "Primer semestre", "Idiomas"),
-            ("Matemáticas", "Primer semestre", "Ciencias"),
-            ("Química", "Segundo semestre", "Ciencias"),
-        ]
         existing_materias = list(Materia.objects.order_by("pk"))
         for materia, values in zip(existing_materias, desired_materias):
             nombre, semestre, facultad = values

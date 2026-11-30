@@ -2,7 +2,8 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 
-from .models import Comentario, RecursoAcademico
+from .models import Comentario, Materia, RecursoAcademico
+from .subjects import ensure_default_subjects
 
 
 class RegistroForm(UserCreationForm):
@@ -73,10 +74,18 @@ class RecursoAcademicoForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
+        ensure_default_subjects()
+        if args and args[0] is not None:
+            data = args[0].copy()
+            raw_materia = str(data.get("materia", "")).strip()
+            if raw_materia and not raw_materia.isdigit():
+                matched = Materia.objects.filter(nombre__iexact=raw_materia).first()
+                if matched:
+                    data["materia"] = str(matched.pk)
+            args = (data, *args[1:])
         super().__init__(*args, **kwargs)
-        self.fields["materia"].queryset = self.fields["materia"].queryset.order_by(
-            "nombre"
-        )
+        self.fields["materia"].queryset = Materia.objects.order_by("nombre")
+        self.fields["materia"].empty_label = "Selecciona una materia"
         self.fields["archivo"].help_text = (
             "PDF, Office, CSV, texto o imagen. Tamaño máximo: 25 MB."
         )
